@@ -44,6 +44,7 @@ table{border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidd
 .bank-account-card{display:none;background:linear-gradient(135deg,#0b1d38,#17375e);color:#fff;border:1px solid #d6ad55;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #07172f20}.bank-account-card.open{display:block}.bank-account-card h3{color:#f1d58b;margin-top:0}.bank-account-card p{margin:8px 0}.bank-account-card .bank-total{font-size:clamp(25px,5vw,34px);font-weight:900;color:#f1d58b;margin:7px 0}.bank-account-card .muted{color:#d4deeb}.bank-account-toggle{width:100%;margin:12px 0;background:linear-gradient(135deg,#17375e,#07172f);border:1px solid #d6ad55}
 
 </style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 <main class="card login" id="loginCard">
@@ -83,7 +84,7 @@ table{border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidd
   <p><b>অ্যাকাউন্ট নম্বর:</b> <strong>0971101124127</strong> <button type="button" id="adminCopyBankAccount" class="secondary copy-button">কপি</button></p>
   <p><b>রাউটিং নম্বর:</b> 175154960</p><p><b>শাখা:</b> Mehedibag, Chittagong</p>
   <hr style="border:0;border-top:1px solid #ffffff35;margin:14px 0">
-  <p class="muted">সকল সদস্যের মোট অনুমোদিত জমা</p><div id="adminBankTotal" class="bank-total">হিসাব লোড হচ্ছে…</div><p class="muted">সমিতির সর্বমোট খরচ</p><div id="adminBankExpenseTotal" class="bank-total">হিসাব লোড হচ্ছে…</div><p id="adminBankStatus" class="muted">শুধু অফিসিয়াল জমা ও সংরক্ষিত খরচের হিসাব দেখাবে।</p>
+  <p class="muted">সকল সদস্যের মোট অনুমোদিত জমা</p><div id="adminBankTotal" class="bank-total">হিসাব লোড হচ্ছে…</div><p id="adminBankStatus" class="muted">শুধু অফিসিয়াল জমার খাতা থেকে হিসাব হবে।</p>
  </div>
 
  <section><h3>নতুন সদস্য যোগ করুন</h3><div class="row">
@@ -97,7 +98,7 @@ table{border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidd
   <div><label>বর্তমান ঠিকানা</label><input id="mAddress"></div>
   <div><label>যোগদানের তারিখ</label><input id="mJoin" type="date" value="2025-09-01"></div>
  </div><button id="addMember">সদস্য যোগ করুন</button><p id="memberMsg"></p>
- <details class="fold-section"><summary>সদস্য তালিকা খুলুন</summary><button id="reloadMembers" class="secondary">তালিকা রিফ্রেশ</button><div id="members"></div></details>
+ <details class="fold-section"><summary>সদস্য তালিকা খুলুন</summary><button id="reloadMembers" class="secondary">তালিকা রিফ্রেশ</button><button id="downloadMembersPDF" class="secondary" type="button">সদস্য তালিকা PDF</button><button id="downloadMembersExcel" class="secondary" type="button">সদস্য তালিকা Excel</button><div id="members"></div></details>
 
  <div class="panel"><h3>সদস্যের লগইন তৈরি</h3><p class="muted">সদস্যের ইউনিক আইডি ও কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন। সদস্যকে পাসওয়ার্ডটি নিরাপদে জানিয়ে দিন।</p>
   <label>সদস্য নির্বাচন</label><select id="createLoginMember"></select>
@@ -147,9 +148,7 @@ table{border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidd
  <section><h3>ডাটা এক্সপোর্ট (Excel-এ খোলা যাবে)</h3>
  <p class="muted">প্রতিটি তালিকা CSV ফাইলে ডাউনলোড হবে। Excel-এ খুলে প্রয়োজনমতো সংরক্ষণ করতে পারবে।</p>
  <div class="row">
-  <button id="downloadMembersPDF" class="secondary" type="button">সদস্য তালিকা PDF ডাউনলোড</button>
-  <button id="downloadMembersExcel" class="secondary" type="button">সদস্য তালিকা Excel ডাউনলোড</button>
-  <button id="exportMembers" class="secondary">সদস্য তালিকা CSV ডাউনলোড</button>
+  <button id="exportMembers" class="secondary">সদস্য তালিকা ডাউনলোড</button>
   <button id="exportDeposits" class="secondary">জমার তালিকা ডাউনলোড</button>
   <button id="exportReceipts" class="secondary">রসিদের তালিকা ডাউনলোড</button>
   <button id="exportShares" class="secondary">শেয়ার ইতিহাস ডাউনলোড</button>
@@ -177,7 +176,7 @@ table{border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidd
   <p><b>অ্যাকাউন্ট নম্বর:</b> <strong>0971101124127</strong> <button type="button" id="memberCopyBankAccount" class="secondary copy-button">কপি</button></p>
   <p><b>রাউটিং নম্বর:</b> 175154960</p><p><b>শাখা:</b> Mehedibag, Chittagong</p>
   <hr style="border:0;border-top:1px solid #ffffff35;margin:14px 0">
-  <p class="muted">সকল সদস্যের মোট অনুমোদিত জমা</p><div id="memberBankTotal" class="bank-total">হিসাব লোড হচ্ছে…</div><p class="muted">সমিতির সর্বমোট খরচ</p><div id="memberBankExpenseTotal" class="bank-total">হিসাব লোড হচ্ছে…</div><p id="memberBankStatus" class="muted">শুধু অফিসিয়াল জমা ও সংরক্ষিত খরচের হিসাব দেখাবে।</p>
+  <p class="muted">সকল সদস্যের মোট অনুমোদিত জমা</p><div id="memberBankTotal" class="bank-total">হিসাব লোড হচ্ছে…</div><p id="memberBankStatus" class="muted">শুধু অফিসিয়াল জমার খাতা থেকে হিসাব হবে।</p>
  </div>
  <div id="memberBalanceNotices"></div>
  <section class="member-profile">
@@ -228,8 +227,6 @@ table{border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidd
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
 "use strict";
 const SUPABASE_URL="https://xlzpwrzejqvpdndkzloj.supabase.co";
@@ -327,14 +324,11 @@ $("forcedSavePassword").onclick=async()=>{
 
 const BANK_ACCOUNT_NUMBER="0971101124127";
 async function loadBankSummary(){
- const targets=[["adminBankTotal","adminBankExpenseTotal","adminBankStatus"],["memberBankTotal","memberBankExpenseTotal","memberBankStatus"]];
- targets.forEach(([total,expense,status])=>{if($(total))$(total).textContent="হিসাব লোড হচ্ছে…";if($(expense))$(expense).textContent="হিসাব লোড হচ্ছে…";if($(status))$(status).textContent="অফিসিয়াল জমা ও খরচের হিসাব আনা হচ্ছে।"});
- const [depositResult,expenseResult]=await Promise.all([db.rpc("get_total_approved_deposits"),db.rpc("get_total_expenses")]);
- if(depositResult.error||expenseResult.error){
-  const e=depositResult.error||expenseResult.error;console.error("Bank summary RPC:",e);
-  targets.forEach(([total,expense,status])=>{if($(total))$(total).textContent=depositResult.error?"লোড করা যায়নি":money(depositResult.data??0);if($(expense))$(expense).textContent=expenseResult.error?"লোড করা যায়নি":money(expenseResult.data??0);if($(status))$(status).textContent=expenseResult.error?"মোট খরচ দেখাতে SQL Function চালানো প্রয়োজন।": "ব্যাংক হিসাবের তথ্য আংশিক লোড হয়েছে।"});return;
- }
- targets.forEach(([total,expense,status])=>{if($(total))$(total).textContent=money(depositResult.data??0);if($(expense))$(expense).textContent=money(expenseResult.data??0);if($(status))$(status).textContent="সকল সদস্যের অনুমোদিত জমা ও সমিতির সংরক্ষিত খরচের মোট পরিমাণ। Pending স্লিপ ও জরিমানা জমার হিসাবে অন্তর্ভুক্ত নয়।"});
+ const targets=[["adminBankTotal","adminBankStatus"],["memberBankTotal","memberBankStatus"]];
+ targets.forEach(([total,status])=>{if($(total))$(total).textContent="হিসাব লোড হচ্ছে…";if($(status))$(status).textContent="অনুমোদিত জমার খাতা থেকে হিসাব আনা হচ্ছে।"});
+ const {data,error}=await db.rpc("get_total_approved_deposits");
+ if(error){console.error("Bank total RPC:",error);targets.forEach(([total,status])=>{if($(total))$(total).textContent="লোড করা যায়নি";if($(status))$(status).textContent="ব্যাংক হিসাবের SQL Function চালানো হয়নি বা অনুমতি পাওয়া যায়নি।"});return}
+ const amount=money(data??0);targets.forEach(([total,status])=>{if($(total))$(total).textContent=amount;if($(status))$(status).textContent="সকল সদস্যের অনুমোদিত জমার মোট পরিমাণ। Pending স্লিপ ও জরিমানা অন্তর্ভুক্ত নয়।"});
 }
 function setupBankAccountControls(){
  const pairs=[["adminBankToggle","adminBankPanel"],["memberBankToggle","memberBankPanel"]];
@@ -864,6 +858,40 @@ async function fetchAllRows(table,columns,orderColumn){
  }
  return all;
 }
+// সদস্য তালিকার PDF ও Excel: শুধু নাম, কোড, শেয়ার ও মোবাইল নম্বর
+async function getMemberExportRows(){
+ const data=await fetchAllRows("members","full_name,member_code,monthly_share,phone","member_no");
+ return data.map(m=>({"সদস্যের নাম":m.full_name||"","সদস্য কোড":m.member_code||"","শেয়ার সংখ্যা":m.monthly_share??0,"মোবাইল নম্বর":m.phone||""}));
+}
+async function exportMembersExcel(){
+ const btn=$("downloadMembersExcel");btn.disabled=true;
+ try{
+  if(!window.XLSX)throw new Error("Excel ফাইল তৈরির লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন।");
+  const rows=await getMemberExportRows();
+  const ws=XLSX.utils.json_to_sheet(rows,{header:["সদস্যের নাম","সদস্য কোড","শেয়ার সংখ্যা","মোবাইল নম্বর"]});
+  ws["!cols"]=[{wch:28},{wch:20},{wch:14},{wch:20}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"সদস্য তালিকা");
+  XLSX.writeFile(wb,`ekotar_member_list_${today()}.xlsx`);
+  msg("exportMsg",`${rows.length} জন সদস্যের Excel ফাইল তৈরি হয়েছে।`,true);
+ }catch(e){msg("exportMsg","Excel ডাউনলোড হয়নি: "+(e.message||"সমস্যা হয়েছে"));}
+ finally{btn.disabled=false;}
+}
+async function exportMembersPDF(){
+ const btn=$("downloadMembersPDF");btn.disabled=true;
+ try{
+  const rows=await getMemberExportRows();
+  const w=window.open("","_blank");if(!w)throw new Error("PDF তৈরির জন্য ব্রাউজারে পপ-আপ অনুমতি দিন।");
+  const esc=v=>String(v??"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const headers=["সদস্যের নাম","সদস্য কোড","শেয়ার সংখ্যা","মোবাইল নম্বর"];
+  const table=`<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${headers.map(h=>`<td>${esc(r[h])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  w.document.open();w.document.write(`<!doctype html><html lang="bn"><head><meta charset="UTF-8"><title>সদস্য তালিকা</title><style>body{font-family:'Noto Sans Bengali','Hind Siliguri',Arial,sans-serif;padding:20px;color:#172b4d}h2,h3{text-align:center}h2{color:#17365d}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #9ba9b8;padding:8px;text-align:left;font-size:12px}th{background:#10294c;color:#f7e4b2}@page{size:A4 portrait;margin:12mm}@media print{.noprint{display:none}}</style></head><body><h2>একতার অঙ্গীকার — ৫০ জনের এক পরিবার</h2><h3>সদস্য তালিকা</h3><p>মোট সদস্য: ${rows.length}</p>${table}<p class="noprint"><button onclick="window.print()">PDF হিসেবে সংরক্ষণ / প্রিন্ট</button></p><script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);w.document.close();
+  msg("exportMsg",`${rows.length} জন সদস্যের PDF প্রস্তুত। প্রিন্ট উইন্ডোতে Save as PDF নির্বাচন করুন।`,true);
+ }catch(e){msg("exportMsg","PDF তৈরি হয়নি: "+(e.message||"সমস্যা হয়েছে"));}
+ finally{btn.disabled=false;}
+}
+$("downloadMembersExcel").onclick=exportMembersExcel;
+$("downloadMembersPDF").onclick=exportMembersPDF;
+
 function csvCell(value){
  let v=value===null||value===undefined?"":String(value);
  if(/^[=+@\-]/.test(v))v="'"+v;
@@ -894,46 +922,6 @@ async function exportData(kind){
  }catch(e){msg("exportMsg","ডাউনলোড হয়নি: "+(e.message||"সমস্যা হয়েছে"))}
  btn.disabled=false;
 }
-const MEMBER_EXPORT_LABELS={id:"রেকর্ড ID",member_no:"সদস্য নম্বর",member_code:"সদস্য কোড",full_name:"সদস্যের নাম",phone:"মোবাইল নম্বর",identity_number:"NID / পাসপোর্ট",monthly_share:"শেয়ার সংখ্যা",nominee_name:"নমিনির নাম",nominee_identity:"নমিনির NID",address:"ঠিকানা",join_date:"যোগদানের তারিখ",status:"অবস্থা",user_id:"লগইন User ID",photo_url:"ছবির URL",created_at:"তৈরির সময়",updated_at:"সর্বশেষ আপডেট"};
-function memberExportRows(data){
- const keys=[...new Set(data.flatMap(x=>Object.keys(x||{})))];
- const headers=keys.map(k=>MEMBER_EXPORT_LABELS[k]||k);
- const rows=data.map(x=>keys.map(k=>{const v=x[k];return v===null||v===undefined?"":typeof v==="object"?JSON.stringify(v):v}));
- return {keys,headers,rows};
-}
-async function getFreshMemberExportData(){
- return await fetchAllRows("members","*","member_no");
-}
-async function downloadMembersExcel(){
- const btn=$("downloadMembersExcel");btn.disabled=true;msg("exportMsg","সদস্যদের সম্পূর্ণ তথ্য Excel-এর জন্য প্রস্তুত হচ্ছে...");
- try{
-  if(!window.XLSX)throw Error("Excel লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।");
-  const data=await getFreshMemberExportData();const {headers,rows}=memberExportRows(data);
-  const ws=XLSX.utils.aoa_to_sheet([headers,...rows]);ws["!cols"]=headers.map(h=>({wch:Math.min(34,Math.max(14,String(h).length+5))}));
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"সদস্য তালিকা");
-  XLSX.writeFile(wb,`Ekotar_Ongikar_Members_${today()}.xlsx`);
-  msg("exportMsg",`${data.length} জন সদস্যের সম্পূর্ণ তথ্য Excel ফাইলে ডাউনলোড হয়েছে।`,true);
- }catch(e){msg("exportMsg","Excel ডাউনলোড হয়নি: "+(e.message||"সমস্যা হয়েছে"))}finally{btn.disabled=false}
-}
-async function downloadMembersPDF(){
- const btn=$("downloadMembersPDF");btn.disabled=true;msg("exportMsg","সদস্যদের সম্পূর্ণ তথ্য PDF-এর জন্য প্রস্তুত হচ্ছে...");
- let holder=null;
- try{
-  if(!window.html2pdf)throw Error("PDF লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।");
-  const data=await getFreshMemberExportData();const {headers,rows}=memberExportRows(data);
-  holder=document.createElement("div");holder.style.cssText="position:fixed;left:-10000px;top:0;width:1100px;background:#fff;color:#111;padding:18px;font-family:'Noto Sans Bengali','Hind Siliguri',Arial,sans-serif";
-  const heading=document.createElement("h2");heading.textContent="একতার অঙ্গীকার — সম্পূর্ণ সদস্য তালিকা";heading.style.cssText="text-align:center;color:#10294c;margin:0 0 6px";holder.append(heading);
-  const sub=document.createElement("p");sub.textContent=`প্রস্তুতের তারিখ: ${today()} | মোট সদস্য: ${data.length} জন`;sub.style.cssText="text-align:center;margin:0 0 14px;font-size:12px";holder.append(sub);
-  const table=document.createElement("table");table.style.cssText="width:100%;border-collapse:collapse;font-size:8px;table-layout:auto";
-  const thead=document.createElement("thead"),hr=document.createElement("tr");headers.forEach(h=>{const th=document.createElement("th");th.textContent=h;th.style.cssText="border:1px solid #777;background:#10294c;color:#fff;padding:5px;word-break:break-word";hr.append(th)});thead.append(hr);table.append(thead);
-  const tbody=document.createElement("tbody");rows.forEach((r,i)=>{const tr=document.createElement("tr");r.forEach(v=>{const td=document.createElement("td");td.textContent=String(v);td.style.cssText=`border:1px solid #aaa;padding:4px;word-break:break-word;${i%2?"background:#f1f4f8;":""}`;tr.append(td)});tbody.append(tr)});table.append(tbody);holder.append(table);document.body.append(holder);
-  await html2pdf().set({margin:6,filename:`Ekotar_Ongikar_Members_${today()}.pdf`,image:{type:"jpeg",quality:0.96},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff"},jsPDF:{unit:"mm",format:"a3",orientation:"landscape"},pagebreak:{mode:["css","legacy"]}}).from(holder).save();
-  msg("exportMsg",`${data.length} জন সদস্যের সম্পূর্ণ তথ্য PDF ফাইলে ডাউনলোড হয়েছে।`,true);
- }catch(e){msg("exportMsg","PDF ডাউনলোড হয়নি: "+(e.message||"সমস্যা হয়েছে"))}finally{if(holder)holder.remove();btn.disabled=false}
-}
-$("downloadMembersExcel").onclick=downloadMembersExcel;
-$("downloadMembersPDF").onclick=downloadMembersPDF;
-
 ["members","deposits","receipts","shares","fines","expenses","refunds","audit"].forEach(k=>$("export"+k[0].toUpperCase()+k.slice(1)).onclick=()=>exportData(k));
 
 let logoutInProgress=false;
